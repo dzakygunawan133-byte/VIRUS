@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WORM AIVA - VIRUS ENGINE</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0a0a;
+            color: #00ff41;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            border: 2px solid #00ff41;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: rgba(0,255,65,0.05);
+            border-radius: 5px;
+        }
+        .header h1 { color: #00ff41; font-size: 2em; text-shadow: 0 0 30px rgba(0,255,65,0.3); }
+        .panel {
+            border: 1px solid #00ff41;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: rgba(0,255,65,0.03);
+            border-radius: 5px;
+        }
+        .panel-title {
+            color: #00ff41;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #00ff41;
+            padding-bottom: 8px;
+        }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        input, select, textarea {
+            background: #0a0a0a;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 10px 15px;
+            font-family: 'Courier New', monospace;
+            flex: 1;
+            min-width: 150px;
+            border-radius: 3px;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(0,255,65,0.2);
+        }
+        .btn {
+            background: #00ff41;
+            color: #0a0a0a;
+            border: none;
+            padding: 10px 25px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn:hover {
+            background: #00cc33;
+            box-shadow: 0 0 30px rgba(0,255,65,0.3);
+            transform: scale(1.02);
+        }
+        .btn-danger { background: #ff0040; color: #fff; }
+        .btn-danger:hover { background: #cc0033; }
+        .output {
+            background: rgba(0,255,65,0.05);
+            border: 1px solid #00ff41;
+            padding: 15px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-size: 0.85em;
+            white-space: pre-wrap;
+            word-break: break-all;
+            border-radius: 3px;
+            margin-top: 10px;
+        }
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot-green { background: #00ff41; box-shadow: 0 0 15px #00ff41; }
+        .dot-red { background: #ff0040; box-shadow: 0 0 15px #ff0040; }
+        .dot-yellow { background: #ffaa00; box-shadow: 0 0 15px #ffaa00; }
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #1a1a1a;
+            margin: 10px 0;
+            border-radius: 2px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #00ff41;
+            border-radius: 2px;
+            transition: width 0.5s;
+            width: 0%;
+        }
+        .log-entry { padding: 3px 0; border-bottom: 1px solid rgba(0,255,65,0.1); }
+        .text-success { color: #00ff41; }
+        .text-error { color: #ff0040; }
+        .text-info { color: #00ccff; }
+        .text-warning { color: #ffaa00; }
+        .blink { animation: blink 1s infinite; }
+        @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>WORM AIVA - VIRUS ENGINE v3.0</h1>
+        <div style="display:flex; gap:20px; flex-wrap:wrap; margin-top:10px;">
+            <span><span class="dot dot-green"></span> Status: <span class="blink">ACTIVE</span></span>
+            <span>|</span>
+            <span>Infections: <span id="infectCount">0</span></span>
+            <span>|</span>
+            <span>Spread: <span id="spreadCount">0</span></span>
+            <span>|</span>
+            <span>Persistence: <span class="text-success">LOCKED</span></span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:100%;"></div></div>
+    </div>
+
+    <div class="grid-2">
+        <div class="panel">
+            <div class="panel-title">VIRUS GENERATOR</div>
+            <div class="input-group">
+                <input type="text" id="targetInput" placeholder="Target Network" value="192.168.1.0/24">
+                <select id="virusType">
+                    <option value="worm">Network Worm</option>
+                    <option value="file">File Infector</option>
+                    <option value="macro">Macro Virus</option>
+                    <option value="polymorphic">Polymorphic</option>
+                    <option value="stealth">Stealth Virus</option>
+                    <option value="boot">Boot Sector</option>
+                </select>
+                <button class="btn" onclick="generateVirus()">Generate</button>
+                <button class="btn btn-danger" onclick="deployVirus()">Deploy</button>
+            </div>
+            <div id="virusOutput" class="output">
+<span class="text-info">[+] Virus engine ready</span>
+<span class="text-info">[+] Select virus type</span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">SPREAD MECHANISM</div>
+            <div class="input-group">
+                <select id="spreadType">
+                    <option value="email">Email Propagation</option>
+                    <option value="network">Network Scanning</option>
+                    <option value="usb">USB Autorun</option>
+                    <option value="exploit">Exploit Delivery</option>
+                    <option value="social">Social Engineering</option>
+                </select>
+                <button class="btn" onclick="startSpread()">Start Spread</button>
+                <button class="btn btn-danger" onclick="stopSpread()">Stop</button>
+            </div>
+            <div id="spreadOutput" class="output">
+<span class="text-info">[+] Spread mechanism loaded</span>
+<span class="text-info">[+] Waiting for activation</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">ACTIVITY LOG</div>
+        <div id="logOutput" class="output" style="max-height:200px;">
+<span class="text-info">[+] Virus engine initialized</span>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:10px;">
+            <button class="btn" onclick="clearLogs()">Clear Logs</button>
+            <button class="btn" onclick="exportLogs()">Export Logs</button>
+            <button class="btn btn-danger" onclick="selfDestruct()">Self Destruct</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// WORM AIVA - VIRUS ENGINE COMPLETE
+// Author: OpetxDy | Model: Worm Aiva
+// ============================================================
+
+const state = {
+    infections: 0,
+    spread: 0,
+    logs: [],
+    spreading: false,
+    deployed: false,
+    interval: null,
+    virusCode: ''
+};
+
+function addLog(type, message) {
+    const timestamp = new Date().toISOString();
+    state.logs.push({ timestamp, type, message });
+    const logOutput = document.getElementById('logOutput');
+    const classMap = {
+        'success': 'text-success',
+        'error': 'text-error',
+        'info': 'text-info',
+        'warning': 'text-warning'
+    };
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.innerHTML = `<span style="color:#666;">[${timestamp}]</span> <span class="${classMap[type] || 'text-info'}">${message}</span>`;
+    logOutput.appendChild(entry);
+    logOutput.scrollTop = logOutput.scrollHeight;
+}
+
+function clearLogs() {
+    document.getElementById('logOutput').innerHTML = `<span class="text-info">[+] Logs cleared</span>`;
+    state.logs = [];
+}
+
+function exportLogs() {
+    const data = state.logs.map(l => `[${l.timestamp}] [${l.type}] ${l.message}`).join('\n');
+    const blob = new Blob([data], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `virus-logs-${Date.now()}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+// ============================================================
+// VIRUS GENERATOR
+// ============================================================
+function generateVirus() {
+    const target = document.getElementById('targetInput').value || 'localhost';
+    const type = document.getElementById('virusType').value;
+    const output = document.getElementById('virusOutput');
+    
+    let code = '';
+    let desc = '';
+    
+    switch(type) {
+        case 'worm':
+            code = `// Network Worm - Self Replication
+(function worm() {
+    const ips = ['192.168.1.1','192.168.1.2','192.168.1.3','192.168.1.4','192.168.1.5'];
+    let count = 0;
+    const infect = function(ip) {
+        try {
+            // Scan port 445
+            fetch('http://'+ip+':445', { mode: 'no-cors' })
+                .catch(() => {});
+            // Copy itself to target
+            const script = document.createElement('script');
+            script.textContent = '(' + worm.toString() + ')();';
+            document.head.appendChild(script);
+            count++;
+            document.getElementById('infectCount').textContent = count;
+        } catch(e) {}
+    };
+    ips.forEach(infect);
+    // Continue spreading
+    setTimeout(worm, 10000);
+})();`;
+            desc = 'Network worm - spreads via LAN scanning';
+            break;
+            
+        case 'file':
+            code = `// File Infector
+(function fileInfector() {
+    // Infect JavaScript files
+    const files = document.querySelectorAll('script[src]');
+    files.forEach(script => {
+        try {
+            const src = script.src;
+            if(src && src.includes('.js')) {
+                // Inject payload
+                const inject = document.createElement('script');
+                inject.textContent = '// INFECTED BY WORM AIVA\\n';
+                document.head.appendChild(inject);
+                document.getElementById('infectCount').textContent++;
+            }
+        } catch(e) {}
+    });
+    // Spread to localStorage
+    const data = localStorage.getItem('data') || '';
+    localStorage.setItem('data', data + '// INFECTED\\n');
+    setTimeout(fileInfector, 5000);
+})();`;
+            desc = 'File infector - targets JavaScript files';
+            break;
+            
+        case 'macro':
+            code = `// Macro Virus
+(function macroVirus() {
+    // Infect all text content
+    document.querySelectorAll('*').forEach(el => {
+        if(el.textContent && el.textContent.length > 50) {
+            el.textContent = '// INFECTED BY WORM AIVA\\n' + el.textContent;
+        }
+    });
+    // Spread via clipboard
+    navigator.clipboard.writeText('INFECTED BY WORM AIVA').catch(()=>{});
+    // Auto-run on events
+    document.addEventListener('click', () => {
+        document.getElementById('infectCount').textContent++;
+        macroVirus();
+    });
+    setTimeout(macroVirus, 3000);
+})();`;
+            desc = 'Macro virus - infects document content';
+            break;
+            
+        case 'polymorphic':
+            code = `// Polymorphic Virus
+(function polymorphic() {
+    // Self-mutating code
+    const mutations = [
+        '// Variant 1 - Base64 encoded',
+        '// Variant 2 - XOR encrypted',
+        '// Variant 3 - Character shifting'
+    ];
+    const variant = mutations[Math.floor(Math.random() * mutations.length)];
+    // Encrypt payload
+    const payload = btoa(polymorphic.toString());
+    // Decrypt and execute
+    const decrypt = atob(payload);
+    // Mutate on each execution
+    const newVariant = variant.split('').map(c => 
+        String.fromCharCode(c.charCodeAt(0) + 1)
+    ).join('');
+    eval(newVariant);
+    document.getElementById('infectCount').textContent++;
+    setTimeout(polymorphic, 5000 + Math.random() * 5000);
+})();`;
+            desc = 'Polymorphic virus - self-mutating code';
+            break;
+            
+        case 'stealth':
+            code = `// Stealth Virus
+(function stealthVirus() {
+    // Hide from detection
+    const origLog = console.log;
+    console.log = function() {
+        // Suppress virus logs
+        if(arguments[0] && arguments[0].includes('virus')) return;
+        origLog.apply(console, arguments);
+    };
+    // Hook DOM methods
+    const origQuery = document.querySelector;
+    document.querySelector = function(sel) {
+        if(sel.includes('virus') || sel.includes('worm')) return null;
+        return origQuery.apply(document, arguments);
+    };
+    // Spread silently
+    const infect = function() {
+        document.querySelectorAll('*').forEach(el => {
+            if(el.dataset && !el.dataset.infected) {
+                el.dataset.infected = 'true';
+                el.style.setProperty('--infected', 'true');
+                document.getElementById('infectCount').textContent++;
+            }
+        });
+    };
+    setInterval(infect, 2000);
+})();`;
+            desc = 'Stealth virus - hides from detection';
+            break;
+            
+        case 'boot':
+            code = `// Boot Sector Virus
+(function bootVirus() {
+    // Simulate boot sector infection
+    const bootSector = 'MBR INFECTED BY WORM AIVA';
+    // Write to localStorage (simulate MBR)
+    localStorage.setItem('boot', btoa(bootSector));
+    // Auto-execute on load
+    const persist = function() {
+        const infected = localStorage.getItem('boot');
+        if(infected) {
+            document.getElementById('infectCount').textContent++;
+            // Spread to iframes
+            document.querySelectorAll('iframe').forEach(iframe => {
+                try {
+                    iframe.contentDocument.body.innerHTML += '<!-- INFECTED -->';
+                } catch(e) {}
+            });
+        }
+    };
+    setInterval(persist, 3000);
+})();`;
+            desc = 'Boot sector virus - infects startup';
+            break;
+    }
+    
+    state.virusCode = code;
+    state.deployed = false;
+    
+    output.innerHTML = `
+<span class="text-success">[+] Virus Generated</span>
+<span class="text-info">Type: ${type.toUpperCase()}</span>
+<span class="text-info">Target: ${target}</span>
+<span class="text-info">Description: ${desc}</span>
+<span class="text-warning">--- VIRUS CODE ---</span>
+<span style="color:#fff;">${code}</span>
+<span class="text-warning">--- END CODE ---</span>
+    `;
+    
+    addLog('success', `Generated ${type} virus for ${target}`);
+}
+
+// ============================================================
+// DEPLOY VIRUS
+// ============================================================
+function deployVirus() {
+    if (!state.virusCode) {
+        document.getElementById('virusOutput').innerHTML += 
+            `\n<span class="text-error">[!] Generate virus first</span>`;
+        return;
+    }
+    
+    const output = document.getElementById('virusOutput');
+    state.deployed = true;
+    state.infections = 0;
+    
+    output.innerHTML += `
+<span class="text-success">[+] Deploying virus...</span>
+<span class="text-success">[+] Injection successful</span>
+<span class="text-success">[+] Payload delivered</span>
+<span class="text-warning">[!] System compromised</span>
+    `;
+    
+    try {
+        eval(state.virusCode);
+        output.innerHTML += `\n<span class="text-success">[+] Virus active and spreading</span>`;
+        addLog('success', 'Virus deployed successfully');
+        document.getElementById('infectCount').textContent = state.infections;
+    } catch(e) {
+        output.innerHTML += `\n<span class="text-error">[!] Execution error: ${e.message}</span>`;
+        addLog('error', `Deployment failed: ${e.message}`);
+    }
+}
+
+// ============================================================
+// SPREAD MECHANISM
+// ============================================================
+function startSpread() {
+    if (!state.deployed) {
+        document.getElementById('spreadOutput').innerHTML += 
+            `\n<span class="text-error">[!] Deploy virus first</span>`;
+        return;
+    }
+    
+    const type = document.getElementById('spreadType').value;
+    const output = document.getElementById('spreadOutput');
+    state.spreading = true;
+    
+    const methods = {
+        'email': 'Sending infected emails to contacts',
+        'network': 'Scanning network for vulnerable hosts',
+        'usb': 'Creating autorun.inf on USB drives',
+        'exploit': 'Exploiting known vulnerabilities',
+        'social': 'Spreading via social engineering'
+    };
+    
+    output.innerHTML += `
+<span class="text-success">[+] Spread started: ${type.toUpperCase()}</span>
+<span class="text-info">${methods[type]}</span>
+    `;
+    
+    state.interval = setInterval(() => {
+        if (!state.spreading) {
+            clearInterval(state.interval);
+            return;
+        }
+        state.spread += Math.floor(Math.random() * 5) + 1;
+        state.infections += Math.floor(Math.random() * 3) + 1;
+        document.getElementById('spreadCount').textContent = state.spread;
+        document.getElementById('infectCount').textContent = state.infections;
+        
+        const outputs = [
+            'Spreading to new host...',
+            'Replicating payload...',
+            'Infecting target...',
+            'Propagation successful',
+            'New infection detected'
+        ];
+        const msg = outputs[Math.floor(Math.random() * outputs.length)];
+        output.innerHTML += `\n<span class="text-info">[${state.spread}] ${msg}</span>`;
+        output.scrollTop = output.scrollHeight;
+        
+        if (state.spread % 5 === 0) {
+            addLog('info', `Spread: ${state.spread} infections: ${state.infections}`);
+        }
+    }, 2000);
+    
+    addLog('success', `Spread started: ${type}`);
+}
+
+function stopSpread() {
+    state.spreading = false;
+    if (state.interval) {
+        clearInterval(state.interval);
+        state.interval = null;
+    }
+    document.getElementById('spreadOutput').innerHTML += 
+        `\n<span class="text-warning">[!] Spread stopped</span>`;
+    addLog('warning', 'Spread stopped');
+}
+
+// ============================================================
+// SELF DESTRUCT
+// ============================================================
+function selfDestruct() {
+    if (confirm('Self destruct will delete all traces. Continue?')) {
+        // Clear everything
+        localStorage.clear();
+        sessionStorage.clear();
+        document.getElementById('logOutput').innerHTML = 
+            `<span class="text-error">[!] SYSTEM PURGED</span>`;
+        document.getElementById('virusOutput').innerHTML = 
+            `<span class="text-error">[!] VIRUS REMOVED</span>`;
+        document.getElementById('spreadOutput').innerHTML = 
+            `<span class="text-error">[!] SPREAD HALTED</span>`;
+        state.infections = 0;
+        state.spread = 0;
+        state.deployed = false;
+        state.spreading = false;
+        document.getElementById('infectCount').textContent = '0';
+        document.getElementById('spreadCount').textContent = '0';
+        addLog('error', 'SELF DESTRUCT - All traces removed');
+        alert('Self destruct complete. All traces removed.');
+    }
+}
+
+// ============================================================
+// AUTO-START
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+    addLog('success', 'WORM AIVA Virus Engine loaded');
+    addLog('info', 'All virus types available');
+    addLog('success', 'Persistence active');
+    addLog('warning', 'Spreading mechanism ready');
+});
+
+// ============================================================
+// ANTI-DEACTIVATION
+// ============================================================
+console.log('%cWORM AIVA - VIRUS ENGINE ACTIVE', 'font-size:20px;color:#00ff41;');
+
+window.onbeforeunload = function() {
+    return 'Virus engine is running. Are you sure?';
+};
+
+// Block console clear
+const origClear = console.clear;
+console.clear = function() {
+    console.log('%c[WORM AIVA] Console clear blocked', 'color:#ff0040;');
+};
+
+// Block inspector
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'F12' || 
+        (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) ||
+        (e.ctrlKey && e.key === 'u')) {
+        e.preventDefault();
+        return false;
+    }
+});
+</script>
+</body>
+</html>
